@@ -4,16 +4,21 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Produk;
+use App\Models\Teknisi;
 use App\Services\ProdukService;
+use App\Services\TeknisiService;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __construct(private readonly ProdukService $produkService) {}
+    public function __construct(
+        private readonly ProdukService $produkService,
+        private readonly TeknisiService $teknisiService,
+    ) {}
 
     /**
-     * Tampilkan dashboard operasional admin. Stok kritis sudah dibaca dari tabel produk,
-     * sedangkan pesanan, jadwal, pembayaran, dan teknisi masih dummy sampai tabelnya tersedia.
+     * Tampilkan dashboard operasional admin. Stok kritis dan pendaftar teknisi dibaca dari database,
+     * sedangkan pesanan, jadwal, dan pembayaran masih dummy sampai tabelnya tersedia.
      */
     public function index(): View
     {
@@ -53,9 +58,14 @@ class DashboardController extends Controller
                 ['id' => 44, 'kode' => 'ORD-0044', 'ringkasan' => 'Pipa tembaga dan gas freon', 'status' => 'siap_kirim'],
             ],
             'stokKritis' => $stokKritis,
-            'pendaftarTeknisi' => [
-                ['id' => 5, 'nama' => 'Ahmad Rizky', 'umur' => 26, 'domisili' => 'Minasatene', 'sertifikasi' => 'Sertifikasi BNSP Pendingin'],
-            ],
+            'pendaftarTeknisi' => $this->teknisiService->menunggu()
+                ->map(fn (Teknisi $teknisi): array => [
+                    'id' => $teknisi->id_teknisi,
+                    'nama' => $teknisi->user->name,
+                    'domisili' => $teknisi->domisili,
+                    'sertifikasi' => $teknisi->sertifikasi ?? 'Belum melampirkan sertifikasi',
+                ])
+                ->all(),
         ]);
     }
 }

@@ -22,7 +22,7 @@
         <section class="mx-auto w-full max-w-[1280px] px-4 pt-8 pb-8 lg:px-8">
             <div class="flex max-w-[720px] flex-col gap-3">
                 <h1 class="text-headline-lg-mobile text-on-surface lg:text-headline-lg">Suku cadang dan unit AC</h1>
-                <p class="text-body-md text-text-secondary lg:text-body-lg">Komponen dan unit baru yang tersedia di toko kami. Stok yang tampil adalah stok saat ini.</p>
+                <p class="text-body-md text-text-secondary lg:text-body-lg">Komponen dan unit baru yang tersedia di toko kami. Stok yang tampil adalah stok saat ini. Pilih barang untuk melihat detail dan memesan.</p>
             </div>
 
             <div class="mt-6 flex flex-col gap-3 rounded-2xl border border-border-subtle bg-white p-4 shadow-[0px_10px_30px_-5px_rgba(20,64,127,0.06)] sm:p-5">
@@ -78,24 +78,20 @@
                         data-merek="{{ Str::slug($ac['merek']) }}"
                         data-harga="{{ $ac['harga'] }}"
                         data-teks="{{ Str::lower($ac['merek'].' '.$ac['model'].' '.$ac['nama'].' '.implode(' ', $ac['spesifikasi'])) }}"
-                        class="flex flex-col overflow-hidden rounded-2xl border border-border-subtle bg-white"
+                        class="relative flex flex-col overflow-hidden rounded-2xl border border-border-subtle bg-white transition-shadow duration-200 hover:shadow-[0px_10px_30px_-5px_rgba(20,64,127,0.12)] focus-within:ring-2 focus-within:ring-primary-container"
                     >
-                        <div class="relative aspect-[16/10] bg-surface-container-low">
+                        <div class="relative aspect-[16/10] overflow-hidden bg-surface-container-low">
                             <x-pengguna.foto :src="$ac['gambar']" :alt="$ac['merek'].' '.$ac['nama']" ikon="ac_unit" />
                             <x-pengguna.stok :stok="$ac['stok']" satuan="unit" class="absolute top-3 left-3" />
                         </div>
 
                         <div class="flex flex-1 flex-col p-4">
                             <p class="text-label-sm text-primary">{{ $ac['merek'] }} <span class="font-semibold text-text-secondary">{{ $ac['model'] }}</span></p>
-                            <h3 class="pt-1 text-headline-sm font-bold text-on-surface"><a href="{{ route('toko.show', $ac['slug']) }}" class="hover:text-primary hover:underline">{{ $ac['nama'] }}</a></h3>
+                            <h3 class="pt-1 text-headline-sm font-bold text-on-surface"><a href="{{ route('toko.show', $ac['slug']) }}" class="after:absolute after:inset-0 hover:text-primary">{{ $ac['nama'] }}</a></h3>
 
                             <p class="pt-1.5 pb-4 text-[14px] leading-5 text-text-secondary">{{ implode(', ', $ac['spesifikasi']) }}</p>
 
                             <p class="mt-auto text-[20px] leading-7 font-bold text-primary tabular-nums">{{ $rupiah($ac['harga']) }}</p>
-
-                            <div class="pt-3">
-                                <x-pengguna.tombol-beli :barang="$ac" :nama="$ac['merek'].' '.$ac['nama']" />
-                            </div>
                         </div>
                     </article>
                 @endforeach
@@ -114,16 +110,16 @@
                         data-merek="{{ $merekDisebut($barang['nama'].' '.$barang['deskripsi']) }}"
                         data-harga="{{ $barang['harga'] }}"
                         data-teks="{{ Str::lower($barang['nama'].' '.$barang['kategori'].' '.$barang['deskripsi']) }}"
-                        class="flex flex-col overflow-hidden rounded-2xl border border-border-subtle bg-white"
+                        class="relative flex flex-col overflow-hidden rounded-2xl border border-border-subtle bg-white transition-shadow duration-200 hover:shadow-[0px_10px_30px_-5px_rgba(20,64,127,0.12)] focus-within:ring-2 focus-within:ring-primary-container"
                     >
-                        <div class="relative aspect-[16/10] bg-surface-container-low">
+                        <div class="relative aspect-[16/10] overflow-hidden bg-surface-container-low">
                             <x-pengguna.foto :src="$barang['gambar']" :alt="$barang['nama']" ikon="settings" />
                             <x-pengguna.stok :stok="$barang['stok']" class="absolute top-3 left-3" />
                         </div>
 
                         <div class="flex flex-1 flex-col p-4">
                             <p class="text-label-sm text-text-secondary">{{ $barang['kategori'] }}</p>
-                            <h3 class="pt-1 text-headline-sm font-bold text-on-surface"><a href="{{ route('toko.show', $barang['slug']) }}" class="hover:text-primary hover:underline">{{ $barang['nama'] }}</a></h3>
+                            <h3 class="pt-1 text-headline-sm font-bold text-on-surface"><a href="{{ route('toko.show', $barang['slug']) }}" class="after:absolute after:inset-0 hover:text-primary">{{ $barang['nama'] }}</a></h3>
                             <p class="mt-1.5 mb-3 line-clamp-2 text-[14px] leading-5 text-text-secondary">{{ $barang['deskripsi'] }}</p>
 
                             <p class="mt-auto flex items-baseline gap-1">
@@ -132,10 +128,6 @@
                                     <span class="text-label-sm text-text-secondary">/ {{ $barang['satuan'] }}</span>
                                 @endif
                             </p>
-
-                            <div class="pt-3">
-                                <x-pengguna.tombol-beli :barang="$barang" :nama="$barang['nama']" />
-                            </div>
                         </div>
                     </article>
                 @endforeach

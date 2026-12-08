@@ -21,7 +21,7 @@
         {{-- Kontak dan lokasi --}}
         <section class="flex flex-col gap-6 lg:order-2 lg:col-span-7" aria-labelledby="judul-kontak">
             <div class="overflow-hidden rounded-3xl border border-border-subtle bg-white">
-                <div class="aspect-[21/9] bg-surface-container-low">
+                <div class="aspect-[21/9] overflow-hidden bg-surface-container-low">
                     <x-pengguna.foto :src="$kontak['foto_toko']" alt="Toko dan workshop {{ config('usaha.nama') }}" ikon="storefront" />
                 </div>
 

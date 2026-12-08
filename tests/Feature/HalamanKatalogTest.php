@@ -178,7 +178,7 @@ test('ulasan menampilkan keadaan kosong bila belum ada ulasan', function () {
         ->assertDontSee('Dari 0 ulasan');
 });
 
-test('toko memberi tanda stok dan menonaktifkan barang yang habis', function () {
+test('toko memberi tanda stok, dan barang habis tidak bisa dibeli di halaman detail', function () {
     Produk::factory()->create(['nama' => 'Pompa pembuangan air', 'stok' => 2]);
     Produk::factory()->create([
         'nama' => 'Kapasitor AC 30 uF',
@@ -204,7 +204,7 @@ test('toko memberi tanda stok dan menonaktifkan barang yang habis', function () 
         ],
     ])
         ->assertSee('Stok habis')
-        ->assertSee('disabled', false)
+        ->assertDontSee('Pesan lewat WhatsApp')
         ->assertSee('Foto menyusul');
 });
 
@@ -214,4 +214,24 @@ test('kontak menyediakan tautan telepon, whatsapp, dan peta', function () {
         ->assertSee('href="tel:081234567890"', false)
         ->assertSee('https://www.google.com/maps/search/?api=1&amp;query=', false)
         ->assertSee('sejak 2006');
+});
+
+test('detail produk yang habis menonaktifkan tombol beli', function () {
+    $produk = Produk::factory()->habis()->create();
+
+    $this->get(route('toko.show', $produk->slug))
+        ->assertOk()
+        ->assertSee('Stok habis')
+        ->assertSee('disabled', false)
+        ->assertSee('Tanya lewat WhatsApp')
+        ->assertDontSee('Pesan lewat WhatsApp');
+});
+
+test('detail produk yang tersedia hanya punya tombol pesan', function () {
+    $produk = Produk::factory()->create(['stok' => 5]);
+
+    $this->get(route('toko.show', $produk->slug))
+        ->assertOk()
+        ->assertSee('Pesan lewat WhatsApp')
+        ->assertDontSee('Tanya lewat WhatsApp');
 });
