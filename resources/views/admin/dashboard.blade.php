@@ -279,11 +279,11 @@
                             @foreach ($pendaftarTeknisi as $pendaftar)
                                 <li class="flex flex-col gap-3 rounded-xl bg-surface-container-low p-4">
                                     <div class="flex flex-col gap-0.5">
-                                        <span class="text-[14px] leading-5 font-semibold text-on-surface">{{ $pendaftar['nama'] }} ({{ $pendaftar['umur'] }} th)</span>
+                                        <span class="text-[14px] leading-5 font-semibold text-on-surface">{{ $pendaftar['nama'] }}</span>
                                         <span class="text-[14px] leading-5 text-text-secondary">{{ $pendaftar['domisili'] }} &bull; {{ $pendaftar['sertifikasi'] }}</span>
                                     </div>
                                     <div class="flex flex-wrap gap-2 border-t border-border-subtle pt-3">
-                                        <x-admin.tombol-aksi route="admin.teknisi.setujui" :parameter="$pendaftar['id']" class="flex-1 sm:flex-none">
+                                        <x-admin.tombol-aksi route="admin.teknisi.setujui" metode="PATCH" :parameter="$pendaftar['id']" class="flex-1 sm:flex-none">
                                             Terima
                                         </x-admin.tombol-aksi>
                                         <a

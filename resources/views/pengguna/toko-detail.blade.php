@@ -52,10 +52,12 @@
 
                     <div class="flex flex-col gap-3">
                         <x-pengguna.tombol-beli :barang="$produk" :nama="$namaLengkap" />
-                        <a href="{{ $tautanTanya }}" target="_blank" rel="noopener" class="{{ $kelasTombolKedua }}">
-                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat</span>
-                            Tanya lewat WhatsApp
-                        </a>
+                        @if ($produk['stok'] <= 0)
+                            <a href="{{ $tautanTanya }}" target="_blank" rel="noopener" class="{{ $kelasTombolKedua }}">
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat</span>
+                                Tanya lewat WhatsApp
+                            </a>
+                        @endif
                     </div>
                 </div>
             </aside>

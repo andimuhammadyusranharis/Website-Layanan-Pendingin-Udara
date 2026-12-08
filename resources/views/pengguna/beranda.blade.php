@@ -127,7 +127,7 @@
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
                 @foreach ($layananUnggulan as $layanan)
                     <a
-                        href="{{ route('layanan.index') }}"
+                        href="{{ route('layanan.show', $layanan['slug']) }}"
                         class="flex flex-col justify-between overflow-hidden rounded-2xl bg-white drop-shadow-[0px_1px_1px_rgba(0,0,0,0.05)] transition-shadow duration-200 hover:shadow-[0px_10px_30px_-5px_rgba(20,64,127,0.12)]"
                     >
                         <div class="flex flex-col gap-1.5 p-5 pb-4">
@@ -138,14 +138,19 @@
                             <p class="line-clamp-2 text-[14px] leading-5 text-text-secondary">{{ $layanan['deskripsi'] }}</p>
                         </div>
                         <p class="flex flex-col bg-surface-container-low px-5 py-3">
-                            <span class="text-label-sm text-text-secondary">Mulai dari</span>
-                            <span class="text-headline-sm text-primary-container">Rp{{ number_format($layanan['harga_mulai'], 0, ',', '.') }}</span>
+                            @if ($layanan['harga_mulai'] === null)
+                                <span class="text-label-sm text-text-secondary">Harga</span>
+                                <span class="text-headline-sm text-primary-container">Setelah survei</span>
+                            @else
+                                <span class="text-label-sm text-text-secondary">Mulai dari</span>
+                                <span class="text-headline-sm text-primary-container">Rp{{ number_format($layanan['harga_mulai'], 0, ',', '.') }}</span>
+                            @endif
                         </p>
                     </a>
                 @endforeach
             </div>
         @else
-            <p class="rounded-2xl border border-border-subtle bg-white p-6 text-body-md text-text-secondary">Daftar layanan belum tersedia.</p>
+            <p class="rounded-2xl border border-border-subtle bg-white p-6 text-body-md text-text-secondary">Layanan belum tersedia.</p>
         @endif
     </section>
 
@@ -191,23 +196,15 @@
         @if (count($produkUnggulan) > 0)
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
                 @foreach ($produkUnggulan as $produk)
-                    <article class="flex flex-col rounded-2xl bg-white p-4 drop-shadow-[0px_1px_1px_rgba(0,0,0,0.05)]">
+                    <article class="relative flex flex-col rounded-2xl bg-white p-4 drop-shadow-[0px_1px_1px_rgba(0,0,0,0.05)] transition-shadow duration-200 focus-within:ring-2 focus-within:ring-primary-container hover:shadow-[0px_10px_30px_-5px_rgba(20,64,127,0.12)]">
                         <div class="relative aspect-[16/10] overflow-hidden rounded-xl bg-surface-container-low">
                             <x-pengguna.foto :src="$produk['gambar']" :alt="$produk['nama']" ikon="inventory_2" />
                             <x-pengguna.stok :stok="$produk['stok']" class="absolute top-2.5 left-2.5" />
                         </div>
                         <div class="flex flex-1 flex-col pt-3">
                             <p class="text-label-sm text-text-secondary">{{ $produk['kategori'] }}</p>
-                            <h3 class="pt-1 pb-2 text-body-semibold text-on-surface">{{ $produk['nama'] }}</h3>
-                            <p class="mt-auto pb-3 text-headline-sm font-bold text-primary">Rp{{ number_format($produk['harga'], 0, ',', '.') }}</p>
-                            <a
-                                href="{{ route('toko.index') }}"
-                                aria-label="Lihat {{ $produk['nama'] }} di toko"
-                                class="flex min-h-11 items-center justify-center gap-2 rounded-full bg-surface-container-low px-3 text-label-md text-on-surface transition-colors duration-200 hover:bg-surface-tint"
-                            >
-                                <img src="{{ asset('images/beranda-ikon-keranjang.svg') }}" alt="" />
-                                Lihat di toko
-                            </a>
+                            <h3 class="pt-1 pb-2 text-body-semibold text-on-surface"><a href="{{ route('toko.show', $produk['slug']) }}" class="after:absolute after:inset-0 hover:text-primary">{{ $produk['nama'] }}</a></h3>
+                            <p class="mt-auto text-headline-sm font-bold text-primary">Rp{{ number_format($produk['harga'], 0, ',', '.') }}</p>
                         </div>
                     </article>
                 @endforeach
@@ -236,7 +233,6 @@
                             <span @class(['flex size-10 shrink-0 items-center justify-center rounded-full text-label-lg font-bold', $warnaInisial[$loop->index % count($warnaInisial)]]) aria-hidden="true">{{ $inisial($item['nama']) }}</span>
                             <span class="flex flex-col">
                                 <span class="text-label-md text-on-surface">{{ $item['nama'] }}</span>
-                                <span class="text-label-sm text-text-secondary">{{ $item['lokasi'] }}</span>
                             </span>
                         </figcaption>
                     </figure>

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Teknisi;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
@@ -32,6 +33,20 @@ class TeknisiService
             ->latest('id_teknisi')
             ->paginate(self::PER_HALAMAN)
             ->withQueryString();
+    }
+
+    /**
+     * Pendaftar yang belum diproses admin, yang paling lama menunggu lebih dulu.
+     *
+     * @return Collection<int, Teknisi>
+     */
+    public function menunggu(): Collection
+    {
+        return $this->teknisi->newQuery()
+            ->with('user')
+            ->where('status', Teknisi::STATUS_MENUNGGU)
+            ->oldest('id_teknisi')
+            ->get();
     }
 
     /**

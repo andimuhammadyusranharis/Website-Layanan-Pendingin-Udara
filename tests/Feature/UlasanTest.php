@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Layanan;
+use App\Models\Produk;
 use App\Models\Ulasan;
 use App\Models\User;
 use App\Services\UlasanService;
@@ -200,4 +202,36 @@ test('sidebar admin memuat menu ulasan', function () {
 
     $this->get(route('admin.ulasan.index'))
         ->assertSee('href="'.route('admin.ulasan.index').'"', false);
+});
+
+test('beranda menampilkan rating dan tiga ulasan terbaru yang tampil dari database', function () {
+    Ulasan::factory()->create(['nama_pelanggan' => 'Ulasan Terlama', 'rating' => 3, 'created_at' => now()->subDays(4)]);
+    Ulasan::factory()->create(['nama_pelanggan' => 'Ulasan Ketiga', 'rating' => 4, 'created_at' => now()->subDays(3)]);
+    Ulasan::factory()->create(['nama_pelanggan' => 'Ulasan Kedua', 'rating' => 5, 'created_at' => now()->subDays(2)]);
+    Ulasan::factory()->create(['nama_pelanggan' => 'Ulasan Terbaru', 'rating' => 5, 'created_at' => now()->subDay()]);
+    Ulasan::factory()->tersembunyi()->create(['nama_pelanggan' => 'Ulasan Rahasia', 'rating' => 1]);
+
+    $this->get(route('beranda'))
+        ->assertOk()
+        ->assertSee('4,3 dari 5')
+        ->assertSee('4 ulasan pelanggan')
+        ->assertSeeInOrder(['Ulasan Terbaru', 'Ulasan Kedua', 'Ulasan Ketiga'])
+        ->assertDontSee('Ulasan Terlama')
+        ->assertDontSee('Ulasan Rahasia');
+});
+
+test('beranda menampilkan layanan dan suku cadang aktif dari database', function () {
+    $layanan = Layanan::factory()->create(['nama' => 'Cuci AC Uji']);
+    Layanan::factory()->nonaktif()->create(['nama' => 'Layanan Dihentikan']);
+    $produk = Produk::factory()->create(['nama' => 'Kapasitor Uji']);
+    Produk::factory()->unitAc()->create(['nama' => 'Unit AC Uji']);
+    Produk::factory()->nonaktif()->create(['nama' => 'Produk Lama']);
+
+    $this->get(route('beranda'))
+        ->assertOk()
+        ->assertSee('href="'.route('layanan.show', $layanan->slug).'"', false)
+        ->assertSee('href="'.route('toko.show', $produk->slug).'"', false)
+        ->assertDontSee('Layanan Dihentikan')
+        ->assertDontSee('Unit AC Uji')
+        ->assertDontSee('Produk Lama');
 });

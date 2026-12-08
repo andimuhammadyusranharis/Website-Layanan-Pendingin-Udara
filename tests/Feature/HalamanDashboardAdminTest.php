@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Produk;
+use App\Models\Teknisi;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -15,6 +16,8 @@ test('dashboard admin menampilkan ringkasan, jadwal, pembayaran, stok, dan penda
     Carbon::setTestNow('2026-11-04 08:00:00');
     Produk::factory()->create(['stok' => 1]);
     Produk::factory()->create(['stok' => 3]);
+    Teknisi::factory()->for(User::factory()->teknisi()->state(['name' => 'Ahmad Rizky']))->create();
+    Teknisi::factory()->aktif()->for(User::factory()->teknisi()->state(['name' => 'Teknisi Sudah Aktif']))->create();
 
     $this->get('/admin')
         ->assertOk()
@@ -26,7 +29,9 @@ test('dashboard admin menampilkan ringkasan, jadwal, pembayaran, stok, dan penda
         ->assertSee('Rp250.000')
         ->assertSee('#ORD-0045')
         ->assertSee('Sisa 1')
-        ->assertSee('Ahmad Rizky (26 th)')
+        ->assertSee('Ahmad Rizky')
+        ->assertDontSee('Teknisi Sudah Aktif')
+        ->assertSee('name="_method" value="PATCH"', false)
         ->assertSee('aria-current="page"', false);
 });
 

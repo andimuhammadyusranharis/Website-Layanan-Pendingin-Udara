@@ -2,32 +2,85 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\KategoriLayanan;
+use App\Enums\KategoriProduk;
+use App\Models\Layanan;
+use App\Models\Produk;
+use App\Models\Ulasan;
+use App\Services\LayananService;
+use App\Services\ProdukService;
+use App\Services\UlasanService;
 use Illuminate\View\View;
 
 class BerandaController extends Controller
 {
+    private const JUMLAH_KARTU = 4;
+
+    private const JUMLAH_ULASAN = 3;
+
+    public function __construct(
+        private readonly LayananService $layananService,
+        private readonly ProdukService $produkService,
+        private readonly UlasanService $ulasanService,
+    ) {}
+
     /**
-     * Tampilkan beranda. Datanya masih dummy sampai tabel layanan, produk, dan review tersedia.
-     * Galeri dikosongkan sampai ada foto asli pekerjaan pemilik.
+     * Tampilkan beranda. Semua isinya dibaca dari database, sama dengan yang dikelola admin.
+     * Galeri memakai foto layanan aktif.
      */
     public function index(): View
     {
+        $layanan = $this->layananService->daftarAktif();
+
         return view('pengguna.beranda', [
-            'galeri' => [],
-            'ringkasanUlasan' => UlasanController::ringkasanDummy(),
-            'layananUnggulan' => [
-                ['id' => 1, 'nama' => 'Cuci AC split dinding', 'deskripsi' => 'Filter, kipas, dan unit luar dibersihkan.', 'ikon' => 'air', 'harga_mulai' => 75000],
-                ['id' => 2, 'nama' => 'Perbaikan AC', 'deskripsi' => 'AC bocor air, mati total, atau tidak dingin.', 'ikon' => 'home_repair_service', 'harga_mulai' => 100000],
-                ['id' => 3, 'nama' => 'Bongkar dan pasang AC', 'deskripsi' => 'Pasang AC baru, bekas, atau pindah ruangan.', 'ikon' => 'construction', 'harga_mulai' => 250000],
-                ['id' => 4, 'nama' => 'Isi dan tambah freon', 'deskripsi' => 'Freon R32, R410A, dan R22.', 'ikon' => 'speed', 'harga_mulai' => 125000],
-            ],
-            'produkUnggulan' => [
-                ['id' => 1, 'nama' => 'Kapasitor AC 30+1,5 uF 450V', 'kategori' => 'Kelistrikan', 'harga' => 85000, 'stok' => 16, 'gambar' => 'images/toko-kapasitor.jpg'],
-                ['id' => 3, 'nama' => 'Pipa tembaga 1/4 + 3/8 inci', 'kategori' => 'Pipa tembaga', 'harga' => 240000, 'stok' => 9, 'gambar' => 'images/toko-pipa.jpg'],
-                ['id' => 4, 'nama' => 'Remote AC universal', 'kategori' => 'Remote', 'harga' => 65000, 'stok' => 20, 'gambar' => 'images/toko-remote.jpg'],
-                ['id' => 2, 'nama' => 'Freon R32 tabung 3 kg', 'kategori' => 'Freon', 'harga' => 195000, 'stok' => 12, 'gambar' => 'images/toko-freon.jpg'],
-            ],
-            'ulasan' => array_slice(UlasanController::ulasanDummy(), 0, 3),
+            'galeri' => $layanan
+                ->filter(fn (Layanan $item): bool => $item->url_gambar !== null && is_file(public_path($item->url_gambar)))
+                ->map(fn (Layanan $item): array => ['gambar' => $item->url_gambar, 'keterangan' => $item->nama])
+                ->values()
+                ->all(),
+            'ringkasanUlasan' => $this->ulasanService->ringkasan(),
+            'layananUnggulan' => $layanan
+                ->take(self::JUMLAH_KARTU)
+                ->map(fn (Layanan $item): array => [
+                    'slug' => $item->slug,
+                    'nama' => $item->nama,
+                    'deskripsi' => $item->ringkasan,
+                    'ikon' => $this->ikonLayanan($item->kategori),
+                    'harga_mulai' => $item->perlu_survei ? null : $item->tarif_mulai,
+                ])
+                ->all(),
+            'produkUnggulan' => $this->produkService->daftarAktif()
+                ->reject(fn (Produk $item): bool => $item->kategori === KategoriProduk::UnitAc)
+                ->take(self::JUMLAH_KARTU)
+                ->map(fn (Produk $item): array => [
+                    'slug' => $item->slug,
+                    'nama' => $item->nama,
+                    'kategori' => $item->kategori->label(),
+                    'harga' => $item->harga,
+                    'stok' => $item->stok,
+                    'gambar' => $item->url_gambar,
+                ])
+                ->values()
+                ->all(),
+            'ulasan' => $this->ulasanService->daftarTampil()
+                ->take(self::JUMLAH_ULASAN)
+                ->map(fn (Ulasan $item): array => [
+                    'nama' => $item->nama_pelanggan,
+                    'rating' => $item->rating,
+                    'komentar' => $item->komentar,
+                ])
+                ->all(),
         ]);
+    }
+
+    private function ikonLayanan(?KategoriLayanan $kategori): string
+    {
+        return match ($kategori) {
+            KategoriLayanan::CuciAc => 'air',
+            KategoriLayanan::PerbaikanFreon => 'home_repair_service',
+            KategoriLayanan::PasangBongkar => 'construction',
+            KategoriLayanan::Komersial => 'apartment',
+            default => 'ac_unit',
+        };
     }
 }
